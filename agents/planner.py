@@ -2,7 +2,7 @@ from typing import TypedDict
 
 from langgraph.graph import StateGraph, END
 
-from agents.parser import parse_resume
+from agents.parser import parse_resume, parse_job_description
 from agents.scorer import score_resume
 from agents.interviewer import generate_interview_questions
 from agents.roadmap import generate_learning_roadmap
@@ -11,20 +11,22 @@ class ResumeState(TypedDict):
     resume_text: str
     jd_text: str
 
-    parsed_resume: dict
+    parsed_resume: str
+    parsed_jd: str
     analysis: dict
     interview_questions: str
     learning_roadmap: str
 
 def parser_node(state):
     state["parsed_resume"] = parse_resume(state["resume_text"])
+    state["parsed_jd"] = parse_job_description(state["jd_text"])
     return state
 
 
 def scorer_node(state):
     state["analysis"] = score_resume(
         state["parsed_resume"],
-        state["jd_text"]
+        state["parsed_jd"]
     )
     return state
 
@@ -32,7 +34,7 @@ def scorer_node(state):
 def interview_node(state):
     state["interview_questions"] = generate_interview_questions(
         state["parsed_resume"],
-        state["jd_text"]
+        state["parsed_jd"]
     )
     return state
 
@@ -41,7 +43,7 @@ def roadmap_node(state):
     state["learning_roadmap"] = generate_learning_roadmap(
         state["parsed_resume"],
         state["analysis"],
-        state["jd_text"]
+        state["parsed_jd"]
     )
     return state
 

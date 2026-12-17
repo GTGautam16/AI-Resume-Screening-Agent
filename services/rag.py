@@ -1,5 +1,3 @@
-import streamlit as st
-
 from services.vector_store import search_similar_resumes
 from services.llm import ask_llm
 
@@ -13,11 +11,13 @@ def answer_with_rag(query):
 
     context = ""
 
-    if results["documents"]:
-
+    if results and results.get("documents") and results["documents"][0]:
         for document in results["documents"][0]:
             context += document
             context += "\n\n"
+
+    if not context.strip():
+        return "No candidate resumes found in the vector database matching your query. Please upload and analyze resumes first."
 
     prompt = f"""
         You are an experienced Technical Recruiter.
@@ -29,17 +29,17 @@ def answer_with_rag(query):
         Return your answer in this format:
 
         🏆 Rank 1
-        - Candidate ID
+        - Candidate ID / Name
         - Why selected
         - Strengths
 
         🥈 Rank 2
-        - Candidate ID
+        - Candidate ID / Name
         - Why selected
         - Strengths
 
         🥉 Rank 3
-        - Candidate ID
+        - Candidate ID / Name
         - Why selected
         - Strengths
 
@@ -55,6 +55,6 @@ def answer_with_rag(query):
     answer = ask_llm(prompt)
 
     if not answer:
-        st.stop()
+        return "Unable to generate candidate ranking from AI."
 
     return answer

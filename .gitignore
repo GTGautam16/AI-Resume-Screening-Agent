@@ -11,8 +11,9 @@ __pycache__/
 # Database
 database/*.db
 
-# Uploads & Reports
+# Uploads, Vector Store & Reports
 uploads/*
+chroma_db/
 reports/*
 
 # IDE

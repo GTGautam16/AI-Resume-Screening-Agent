@@ -1,6 +1,5 @@
-from services.database import Base, engine
-from models.schemas import Resume
+from services.database import init_db
 
-Base.metadata.create_all(bind=engine)
+init_db()
 
 print("✅ Tables created successfully!")

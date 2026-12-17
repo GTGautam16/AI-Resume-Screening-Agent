@@ -5,7 +5,9 @@ from sqlalchemy import Text
 from sqlalchemy import DateTime
 from sqlalchemy import JSON
 from sqlalchemy.sql import func
-from services.database import Base
+from sqlalchemy.orm import declarative_base
+
+Base = declarative_base()
 
 class Resume(Base):
     __tablename__ = "resumes"
